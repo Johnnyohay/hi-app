@@ -2,6 +2,8 @@
 
 Hi is an invite-only network app: members post what they need help with (an **ask**), find people who can help by what they offer and where they are (as a list or on a map), and message them directly. It's built with Expo (iOS, Android and web from one codebase) on top of Supabase.
 
+**[Open the live demo](https://johnnyohay.github.io/hi-app/demo/)**: the real app in your browser, with fictional people. No account or invite code needed. `npm run build:demo` rebuilds it into `docs/demo/`.
+
 ## Get started
 
 ```bash
