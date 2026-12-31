@@ -1,3 +1,5 @@
+import { isDemo, searchDemoCities } from '@/lib/demo-client';
+
 const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
 
 export type CitySuggestion = {
@@ -14,6 +16,7 @@ type MapboxContextEntry = { id: string; short_code?: string };
 
 /** Search-as-you-type city lookup via Mapbox Geocoding, restricted to place-level results. */
 export async function searchCities(query: string): Promise<CitySuggestion[]> {
+  if (isDemo) return searchDemoCities(query);
   const trimmed = query.trim();
   if (!trimmed || !MAPBOX_TOKEN) return [];
 

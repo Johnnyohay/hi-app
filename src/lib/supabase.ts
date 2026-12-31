@@ -1,17 +1,18 @@
 import 'react-native-url-polyfill/auto';
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
+import { createDemoClient, isDemo } from '@/lib/demo-client';
 import { LargeSecureStore } from '@/lib/secure-session-store';
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 /** False until real values land in .env — see .env.example. */
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+export const isSupabaseConfigured = isDemo || Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = createClient(
+const createRealClient = () => createClient(
   supabaseUrl ?? 'https://placeholder.supabase.co',
   supabaseAnonKey ?? 'placeholder-anon-key',
   {
@@ -33,3 +34,7 @@ export const supabase = createClient(
     },
   }
 );
+
+export const supabase: SupabaseClient = isDemo
+  ? (createDemoClient() as unknown as SupabaseClient)
+  : createRealClient();

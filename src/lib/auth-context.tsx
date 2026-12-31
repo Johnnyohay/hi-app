@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { registerForPushNotifications } from '@/lib/push-notifications';
+import { isDemo } from '@/lib/demo-client';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 type AuthContextValue = {
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (session) registerForPushNotifications(session.user.id);
+    if (session && !isDemo) registerForPushNotifications(session.user.id);
     // Only re-run when the signed-in user actually changes — `session`
     // itself gets a new object reference on every token refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,6 +77,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     if (!isSupabaseConfigured) return;
+    if (isDemo) {
+      // The demo has no accounts: signing out (or deleting) just resets it.
+      window.location.reload();
+      return;
+    }
     await supabase.auth.signOut();
     router.replace('/sign-in');
   }
