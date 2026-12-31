@@ -10,11 +10,12 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, useRouter }
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import { Platform, Text, useColorScheme, View } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors } from '@/constants/theme';
 import { AuthProvider } from '@/lib/auth-context';
+import { isDemo } from '@/lib/demo-client';
 import { Sentry } from '@/lib/sentry';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,7 +36,7 @@ function RootLayout() {
   // so on web a fresh visit to the bare root is sent to sign-in first. Runs
   // once on mount only — doesn't re-fire when navigation later returns to "/".
   useEffect(() => {
-    if (pathname === '/') {
+    if (pathname === '/' && !isDemo) {
       router.replace('/sign-in');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,6 +64,13 @@ function RootLayout() {
     <AuthProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <AnimatedSplashOverlay />
+        {isDemo && (
+          <View className="bg-accent dark:bg-accent-dark px-lg py-sm items-center">
+            <Text className="text-caption font-sans-medium text-background dark:text-background-dark text-center">
+              Live demo with fictional people. Nothing you type is sent; a reload resets it.
+            </Text>
+          </View>
+        )}
         <Stack initialRouteName="sign-in">
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="about" options={{ headerShown: false }} />
